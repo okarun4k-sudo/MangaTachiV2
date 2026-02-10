@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MangaTachi - Leitor de Mangás Online</title>
+    
+    <link rel="icon" type="image/png" href="https://files.catbox.moe/0rjf4e.png">
+    
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3972918146324365" crossorigin="anonymous"></script>
+    
+    <meta name="description" content="Leia mangás online gratuitamente no MangaTachi. Biblioteca com diversos títulos, leitor online e atualizações constantes.">
+    <meta name="keywords" content="mangá, Tachi, leitor online, manga, leitura, jukai, gibble room">
+    <meta name="author" content="MangaTachi">
+    
+    <meta property="og:title" content="MangaTachi - Leitor de Mangás Online">
+    <meta property="og:description" content="Leia mangás online gratuitamente. Biblioteca com diversos títulos e leitor online.">
+    <meta property="og:image" content="https://files.catbox.moe/geg4ch.png">
+    <meta property="og:url" content="https://mangatachi.vercel.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MangaTachi">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MangaTachi - Leitor de Mangás Online">
+    <meta name="twitter:image" content="https://files.catbox.moe/geg4ch.jpg">
+    
+    <meta name="theme-color" content="#2d5aa0">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="mainHeader">
+        <nav class="navbar">
+            <h1 onclick="navigateTo('home')">Manga<span>Tachi</span></h1>
+            <div class="search-wrapper" id="searchWrapper">
+                <div class="search-glass">
+                    <input type="text" id="searchInput" placeholder="Buscar mangá..." oninput="handleSearch(this.value)">
+                </div>
+                <div id="searchResults" class="search-results glass-effect"></div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="app"></main>
+
+    <div id="mangaModal" class="modal">
+        <div class="modal-content glass-effect">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="manga.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

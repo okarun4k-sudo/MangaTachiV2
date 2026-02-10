@@ -1,0 +1,774 @@
+/* ==========================================
+   VARIÁVEIS E RESET
+   ========================================== */
+:root {
+    --bg: #05070a;
+    --accent: #00a2ff;
+    --glass: rgba(15, 20, 30, 0.9);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --card-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg);
+    color: white;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* ==========================================
+   COMPONENTES GERAIS (GLASS)
+   ========================================== */
+.glass-effect {
+    background: var(--glass) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+}
+
+/* ==========================================
+   NAVBAR
+   ========================================== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 5%;
+    background: rgba(0, 0, 0, 0.95);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    height: 65px;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.navbar h1 {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+.navbar h1 span {
+    color: white;
+}
+
+.menu-hamburger {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.menu-hamburger:hover {
+    color: var(--accent);
+}
+
+/* BUSCA */
+.search-wrapper {
+    position: relative;
+}
+
+.search-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    padding: 8px 15px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+}
+
+#searchInput {
+    background: transparent;
+    border: none;
+    color: white;
+    outline: none;
+    width: 140px;
+    transition: 0.3s;
+    font-size: 0.9rem;
+}
+
+#searchInput:focus {
+    width: 200px;
+}
+
+.search-results {
+    position: absolute;
+    right: 0;
+    width: 300px;
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 12px;
+    margin-top: 10px;
+    z-index: 1100;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    display: none;
+}
+
+.search-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    gap: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--glass-border);
+    transition: 0.2s;
+}
+
+.search-item:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.search-item img {
+    width: 45px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+/* ==========================================
+   SIDEBAR (MENU LATERAL)
+   ========================================== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -320px;
+    width: 300px;
+    height: 100%;
+    z-index: 2001;
+    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar.active {
+    left: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 15px;
+}
+
+.sidebar-header h3 { font-size: 1.3rem; color: var(--accent); }
+
+.sidebar-header button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2.2rem;
+    cursor: pointer;
+}
+
+/* ÁREA DO USUÁRIO */
+.user-menu-area {
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 15px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.user-profile-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.side-avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+}
+
+.btn-profile-edit {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-login-side {
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: white;
+    padding: 12px;
+    border-radius: 50px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+}
+
+.nav-links {
+    list-style: none;
+}
+
+.nav-links li {
+    padding: 15px;
+    cursor: pointer;
+    border-radius: 10px;
+    margin-bottom: 5px;
+    transition: 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-links li:hover {
+    background: rgba(0, 162, 255, 0.15);
+    color: var(--accent);
+}
+
+/* ==========================================
+   CARROSSEL REDUZIDO
+   ========================================== */
+.carousel-container {
+    padding: 20px 5%;
+}
+
+.section-title {
+    color: var(--accent);
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.carousel-track {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 10px 0;
+    scrollbar-width: none; /* Firefox */
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+.carousel-card {
+    min-width: 130px;
+    width: 130px;
+    background: #0d1117;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.4s;
+    border: 1px solid transparent;
+}
+
+.carousel-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-5px);
+}
+
+.carousel-card img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+}
+
+.carousel-card h3 {
+    font-size: 0.75rem;
+    padding: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================
+   GRID DE MANGÁS (RECENTES)
+   ========================================== */
+.manga-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 18px;
+    padding: 20px 5%;
+}
+
+.manga-card {
+    background: #0d1117;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+}
+
+.manga-card:hover {
+    transform: translateY(-8px);
+    border: 1px solid var(--accent);
+}
+
+.manga-card img {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+}
+
+.manga-card h3 {
+    font-size: 0.85rem;
+    padding: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================
+   MODAIS (GERAL)
+   ========================================== */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 3000;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 900px;
+    border-radius: 25px;
+    padding: 30px;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+@media (min-width: 768px) {
+    .modal-grid { flex-direction: row; }
+    .modal-left { width: 280px; flex-shrink: 0; }
+}
+
+.modal-left img {
+    width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+.chapter-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.chapter-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border);
+    color: white;
+    padding: 12px 5px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: 0.2s;
+}
+
+.chapter-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.close-btn {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 2.5rem;
+    cursor: pointer;
+    color: #fff;
+    z-index: 10;
+}
+
+/* ==========================================
+   AUTENTICAÇÃO (LOGIN)
+   ========================================== */
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 25px;
+    text-align: center;
+    position: relative;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 14px 18px;
+    margin: 12px 0;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    outline: none;
+    font-size: 1rem;
+}
+
+.auth-input:focus {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================
+   LEITOR DE MANGÁ VERTICAL
+   ========================================== */
+.reader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #000;
+    width: 100%;
+}
+
+.reader-header {
+    padding: 15px;
+    text-align: center;
+    background: #05070a;
+    width: 100%;
+    border-bottom: 1px solid #111;
+    font-weight: bold;
+    color: var(--accent);
+}
+
+.reader-container img {
+    width: 100%;
+    max-width: 850px; /* Largura ideal para leitura */
+    display: block;
+    height: auto;
+}
+
+.btn-nav {
+    padding: 18px 45px;
+    border-radius: 50px;
+    border: none;
+    font-weight: 800;
+    cursor: pointer;
+    margin: 40px 0;
+    text-transform: uppercase;
+    transition: 0.3s;
+}
+
+.btn-next { background: var(--accent); color: white; }
+.btn-next:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--accent); }
+
+.btn-home { background: transparent; border: 2px solid var(--accent); color: white; }
+
+:root {
+    --bg: #05070a;
+    --accent: #00a2ff;
+    --glass: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+* { box-sizing: border-box; }
+body {
+    background-color: var(--bg);
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.glass-effect {
+    background: rgba(15, 20, 30, 0.9) !important;
+    backdrop-filter: blur(25px);
+    border: 1px solid var(--glass-border);
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 5%;
+    background: rgba(0, 0, 0, 0.95);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+.navbar h1 { cursor: pointer; color: var(--accent); font-size: 1.6rem; margin: 0; }
+.navbar h1 span { color: white; }
+
+.search-glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 8px 15px;
+    border-radius: 50px;
+}
+#searchInput { background: transparent; border: none; color: white; outline: none; width: 140px; transition: 0.3s; }
+#searchInput:focus { width: 180px; }
+
+.search-results {
+    position: absolute;
+    right: 0;
+    width: 280px;
+    max-height: 350px;
+    overflow-y: auto;
+    border-radius: 12px;
+    margin-top: 10px;
+    z-index: 1100;
+}
+
+.search-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    gap: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--glass-border);
+}
+.search-item img { width: 40px; height: 55px; object-fit: cover; border-radius: 4px; }
+
+/* Carrossel Reduzido */
+.carousel-container { padding: 15px 5%; }
+.carousel-track {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 10px 0;
+    scrollbar-width: none;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+
+.carousel-card {
+    min-width: 130px; /* Tamanho menor */
+    width: 130px;
+    background: #0d1117;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 1px solid transparent;
+}
+.carousel-card:hover { border-color: var(--accent); transform: scale(1.03); }
+.carousel-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; }
+.carousel-card h3 { font-size: 0.75rem; padding: 8px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Grid Home */
+.manga-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+    padding: 20px 5%;
+}
+
+.manga-card {
+    background: #0d1117;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: 0.3s;
+    cursor: pointer;
+}
+.manga-card:hover { transform: translateY(-5px); border: 1px solid var(--accent); }
+.manga-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; }
+.manga-card h3 { font-size: 0.85rem; padding: 10px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 2000;
+    padding: 15px;
+}
+.modal-content {
+    width: 100%;
+    max-width: 850px;
+    margin: 2vh auto;
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.modal-grid { display: flex; flex-direction: column; gap: 20px; }
+@media (min-width: 768px) {
+    .modal-grid { flex-direction: row; gap: 30px; }
+    .modal-left { width: 250px; flex-shrink: 0; }
+    .modal-content { padding: 35px; }
+}
+.modal-left img { width: 100%; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+.chapter-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+.chapter-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    color: white;
+    padding: 10px 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+.chapter-btn.viewed { color: var(--accent); border-color: var(--accent); background: rgba(0,162,255,0.05); }
+.close-btn { position: absolute; right: 15px; top: 10px; font-size: 30px; cursor: pointer; color: #fff; }
+
+/* Leitor */
+.reader-container { display: flex; flex-direction: column; align-items: center; background: #000; }
+.reader-container img { width: 100%; max-width: 800px; }
+.btn-nav {
+    padding: 15px 35px;
+    border-radius: 50px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 30px 0;
+    width: 80%;
+    max-width: 300px;
+}
+.btn-next { background: var(--accent); color: white; }
+.btn-home { background: transparent; border: 2px solid var(--accent); color: white; }
+
+   RESPONSIVIDADE SMARTPHONES
+   ========================================== */
+@media (max-width: 600px) {
+    .navbar { padding: 0 3%; }
+    .navbar h1 { font-size: 1.2rem; }
+    
+    #searchInput { width: 90px; }
+    #searchInput:focus { width: 140px; }
+    
+    .manga-grid { 
+        grid-template-columns: repeat(2, 1fr); 
+        gap: 12px;
+        padding: 15px 3%;
+    }
+    
+    .carousel-container { padding: 15px 3%; }
+    
+    .modal-content {
+        padding: 20px;
+        width: 95%;
+    }
+}
+
+
+/* Efeito de Fundo Desfocado no Modal */
+#modalBody {
+    position: relative;
+    overflow: hidden; /* Garante que o blur não vaze */
+}
+
+.modal-blur-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: inherit;
+    filter: blur(40px) brightness(0.3);
+    transform: scale(1.1);
+    z-index: 1;
+}
+
+/* Estilização das Informações */
+.manga-title {
+    margin: 0 0 10px 0; 
+    color: var(--accent); 
+    line-height: 1.2;
+    font-size: 1.8rem;
+}
+
+.manga-info-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 0.85rem;
+    color: #bbb;
+    margin-bottom: 15px;
+}
+
+.manga-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.genre-tag {
+    background: rgba(0, 162, 255, 0.15);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    border: 1px solid rgba(0, 162, 255, 0.3);
+}
+
+.manga-description {
+    font-size: 0.95rem; 
+    line-height: 1.6; 
+    color: #ddd; 
+    max-height: 120px; 
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* Custom Scrollbar para descrição */
+.manga-description::-webkit-scrollbar {
+    width: 4px;
+}
+.manga-description::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 10px;
+}
+
+.chapters-heading {
+    margin-top: 25px; 
+    font-size: 1.1rem; 
+    color: var(--accent);
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 5px;
+}
+
+.main-cover {
+    width: 100%;
+    border-radius: 15px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+    border: 1px solid var(--glass-border);
+}
+
