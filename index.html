@@ -3,54 +3,520 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MangaTachi - Leitor de Mangás Online</title>
-    
+    <title>MangaTachi - Sua Biblioteca Digital</title>
     <link rel="icon" type="image/png" href="https://files.catbox.moe/0rjf4e.png">
     
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3972918146324365" crossorigin="anonymous"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     
-    <meta name="description" content="Leia mangás online gratuitamente no MangaTachi. Biblioteca com diversos títulos, leitor online e atualizações constantes.">
-    <meta name="keywords" content="mangá, Tachi, leitor online, manga, leitura, jukai, gibble room">
-    <meta name="author" content="MangaTachi">
-    
-    <meta property="og:title" content="MangaTachi - Leitor de Mangás Online">
-    <meta property="og:description" content="Leia mangás online gratuitamente. Biblioteca com diversos títulos e leitor online.">
-    <meta property="og:image" content="https://files.catbox.moe/geg4ch.png">
-    <meta property="og:url" content="https://mangatachi.vercel.app/">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="MangaTachi">
-    
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="MangaTachi - Leitor de Mangás Online">
-    <meta name="twitter:image" content="https://files.catbox.moe/geg4ch.jpg">
-    
-    <meta name="theme-color" content="#2d5aa0">
+    <style>
+        :root {
+            --brand-blue: #2563eb;
+            --brand-blue-hover: #1d4ed8;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+        }
 
-    <link rel="stylesheet" href="style.css">
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--dark-bg); 
+            color: #f1f5f9; 
+        }
+
+        .bg-md-dark { background-color: var(--card-bg); }
+        .bg-md-lighter { background-color: #334155; }
+        .accent-blue { color: var(--brand-blue); }
+        .bg-accent-blue { background-color: var(--brand-blue); }
+        
+        .manga-card { 
+            position: relative; 
+            overflow: hidden; 
+            border-radius: 0.75rem; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .manga-card:hover { 
+            transform: scale(1.03); 
+            border-color: var(--brand-blue);
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.2);
+        }
+
+        .card-gradient { 
+            position: absolute; 
+            bottom: 0; 
+            width: 100%; 
+            padding: 3rem 0.75rem 0.75rem; 
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 20%, transparent 100%); 
+        }
+        
+        .hide { display: none !important; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--brand-blue); }
+
+        /* Leitor Melhorado */
+        .reader-horz { 
+            display: flex; 
+            overflow-x: auto; 
+            scroll-snap-type: x mandatory; 
+            height: 100%;
+        }
+        .reader-horz img { 
+            scroll-snap-align: center; 
+            flex-shrink: 0; 
+            object-contain: contain;
+            height: 100vh;
+        }
+
+        .category-pill {
+            transition: all 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .category-pill.active {
+            background-color: var(--brand-blue);
+            color: white;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
 </head>
-<body>
-    <header id="mainHeader">
-        <nav class="navbar">
-            <h1 onclick="navigateTo('home')">Manga<span>Tachi</span></h1>
-            <div class="search-wrapper" id="searchWrapper">
-                <div class="search-glass">
-                    <input type="text" id="searchInput" placeholder="Buscar mangá..." oninput="handleSearch(this.value)">
-                </div>
-                <div id="searchResults" class="search-results glass-effect"></div>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="bg-md-dark border-b border-white/5 sticky top-0 z-40 px-4 py-3 shadow-xl">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <h1 class="text-2xl font-extrabold tracking-tighter flex items-center gap-2 text-white">
+                    <div class="bg-accent-blue p-1.5 rounded-lg">
+                        <i data-lucide="book-open-check" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="hidden sm:inline">Manga<span class="text-blue-500">Tachi</span></span>
+                </h1>
             </div>
-        </nav>
-    </header>
 
-    <main id="app"></main>
+            <div class="flex-1 max-w-xl hidden md:block relative group">
+                <i data-lucide="search" class="absolute left-3 top-2.5 w-4 h-4 text-gray-400 group-focus-within:text-blue-500 transition"></i>
+                <input type="text" id="searchBar" placeholder="Pesquisar mangás, autores ou gêneros..." 
+                    class="w-full bg-md-lighter border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm outline-none focus:border-blue-500 transition shadow-inner">
+            </div>
 
-    <div id="mangaModal" class="modal">
-        <div class="modal-content glass-effect">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
-            <div id="modalBody"></div>
+            <div class="flex gap-3 items-center">
+                <button id="adminBtn" onclick="openAdminModal()" class="hide flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-bold transition text-white">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Upload
+                </button>
+                <button id="loginBtn" onclick="login()" class="flex items-center gap-2 bg-md-lighter hover:bg-slate-600 px-4 py-2 rounded-lg text-sm transition font-medium">
+                    <i data-lucide="user" class="w-4 h-4"></i> Entrar
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-slate-900/50 border-b border-white/5 overflow-x-auto no-scrollbar">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex gap-2" id="genreContainer">
+            <span class="category-pill active bg-md-lighter px-4 py-1.5 rounded-full text-xs font-semibold" onclick="filterByGenre('Todos')">Todos</span>
+            </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold flex items-center gap-2">
+                <i data-lucide="sparkles" class="text-blue-500"></i> Últimas Atualizações
+            </h2>
+        </div>
+        
+        <div id="mangaGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+            </div>
+    </main>
+
+    <div id="mangaModal" class="fixed inset-0 bg-slate-950/95 z-[50] hide flex items-center justify-center p-0 md:p-6 backdrop-blur-md">
+        <div class="bg-md-dark w-full max-w-6xl max-h-full md:rounded-2xl shadow-2xl relative flex flex-col md:flex-row overflow-hidden border border-white/10">
+            <button onclick="closeModal('mangaModal')" class="absolute top-4 right-4 bg-black/50 hover:bg-red-500 text-white p-2 rounded-full z-10 transition">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            
+            <div class="w-full md:w-80 bg-slate-800/50 p-8 flex flex-col gap-6 border-r border-white/5">
+                <img id="modalCapa" class="w-full rounded-xl shadow-2xl object-cover aspect-[2/3] ring-1 ring-white/10">
+                <div id="adminEditArea" class="hide flex flex-col gap-2">
+                    <button onclick="editCurrentManga()" class="w-full bg-blue-600 hover:bg-blue-500 py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i> Editar Mangá
+                    </button>
+                </div>
+                <div class="space-y-4 text-sm">
+                    <div>
+                        <span class="text-gray-400 uppercase text-[10px] font-bold tracking-widest">Autor</span>
+                        <p id="modalAutor" class="font-semibold text-blue-400"></p>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 uppercase text-[10px] font-bold tracking-widest">Status</span>
+                        <p class="flex items-center gap-2"><span class="w-2 h-2 bg-green-500 rounded-full"></span> Ativo / Traduzindo</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 p-8 overflow-y-auto">
+                <h2 id="modalTitulo" class="text-3xl md:text-5xl font-black mb-4 tracking-tight"></h2>
+                <div id="modalGeneros" class="flex flex-wrap gap-2 mb-8"></div>
+                
+                <div class="mb-8">
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-3">Sinopse</h3>
+                    <p id="modalSinopse" class="text-gray-300 leading-relaxed text-base"></p>
+                </div>
+                
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <i data-lucide="list-video" class="text-blue-500"></i> Capítulos Disponíveis
+                </h3>
+                <div id="chapterList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8"></div>
+            </div>
         </div>
     </div>
 
-    <script src="manga.js"></script>
-    <script src="script.js"></script>
+    <div id="readerArea" class="fixed inset-0 bg-black z-[100] hide flex flex-col">
+        <div class="glass-panel p-4 flex justify-between items-center z-50">
+            <button onclick="closeModal('readerArea')" class="bg-white/5 hover:bg-white/10 p-2 rounded-lg flex items-center gap-2 transition">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i> <span class="hidden md:inline">Sair</span>
+            </button>
+            <div class="text-center">
+                <h2 id="readerTitle" class="font-bold text-sm md:text-lg truncate max-w-[200px] md:max-w-md text-white"></h2>
+                <p id="pageCounter" class="text-[10px] text-gray-400 uppercase font-bold"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="setReaderMode('vert')" id="btnVert" class="p-2 rounded-lg bg-blue-600"><i data-lucide="layers" class="w-5 h-5"></i></button>
+                <button onclick="setReaderMode('horz')" id="btnHorz" class="p-2 rounded-lg bg-white/5"><i data-lucide="columns" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+
+        <div id="pagesContainer" class="flex-1 overflow-auto flex flex-col items-center bg-black custom-scroll" onscroll="updatePageCounter()"></div>
+
+        <div class="glass-panel p-4 flex justify-center items-center gap-8 z-50">
+            <button onclick="changeChapter('prev')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-blue-500 transition">
+                <i data-lucide="skip-back" class="w-6 h-6"></i>
+                <span class="text-[10px] font-bold">ANTERIOR</span>
+            </button>
+            <button onclick="scrollToTop()" class="bg-blue-600 p-3 rounded-full shadow-lg hover:scale-110 transition">
+                <i data-lucide="arrow-up" class="w-6 h-6"></i>
+            </button>
+            <button onclick="changeChapter('next')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-blue-500 transition">
+                <i data-lucide="skip-forward" class="w-6 h-6"></i>
+                <span class="text-[10px] font-bold">PRÓXIMO</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="adminModal" class="fixed inset-0 bg-slate-950/98 z-[70] hide flex items-center justify-center p-4">
+        <div class="bg-md-dark w-full max-w-3xl p-8 rounded-2xl border border-blue-500/20 max-h-full overflow-y-auto shadow-2xl">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 id="adminTitle" class="text-2xl font-black text-white">Novo Mangá</h2>
+                    <p class="text-sm text-gray-400">Preencha os dados para atualizar a biblioteca.</p>
+                </div>
+                <button onclick="closeModal('adminModal')" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-8 h-8"></i></button>
+            </div>
+            
+            <form id="uploadForm" class="space-y-6">
+                <input type="hidden" id="fId">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Título</label>
+                        <input type="text" id="fTitulo" class="w-full bg-slate-900 border border-white/10 p-3 rounded-xl focus:border-blue-500 outline-none transition" required>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Autor</label>
+                        <input type="text" id="fAutor" class="w-full bg-slate-900 border border-white/10 p-3 rounded-xl focus:border-blue-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Gêneros (Separe por vírgula)</label>
+                    <input type="text" id="fGeneros" placeholder="Ação, Aventura, Fantasia..." class="w-full bg-slate-900 border border-white/10 p-3 rounded-xl focus:border-blue-500 outline-none transition">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">URL da Capa</label>
+                    <input type="text" id="fCapa" class="w-full bg-slate-900 border border-white/10 p-3 rounded-xl focus:border-blue-500 outline-none transition">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Sinopse</label>
+                    <textarea id="fSinopse" class="w-full bg-slate-900 border border-white/10 p-3 rounded-xl h-32 focus:border-blue-500 outline-none transition resize-none"></textarea>
+                </div>
+
+                <div class="bg-blue-600/5 border border-blue-600/20 p-6 rounded-2xl space-y-4">
+                    <div class="flex items-center gap-2 text-blue-500 font-bold mb-2">
+                        <i data-lucide="file-plus" class="w-5 h-5"></i> Adicionar Capítulo
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="number" step="0.1" id="fNumCap" placeholder="Nº Capítulo" class="bg-slate-900 border border-white/10 p-3 rounded-xl outline-none">
+                        <select id="fTipo" class="bg-slate-900 border border-white/10 p-3 rounded-xl outline-none">
+                            <option value="capitulo">Capítulo Normal</option>
+                            <option value="oneshot">One-shot / Extra</option>
+                        </select>
+                    </div>
+                    <textarea id="fPaginas" placeholder="Links das imagens (um por linha)" class="w-full bg-slate-900 border border-white/10 p-3 rounded-xl h-32 text-xs outline-none focus:border-blue-500 transition"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-xl transition transform active:scale-95 shadow-xl">
+                    SALVAR ALTERAÇÕES NO FIREBASE
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, arrayUnion, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBIMISOQ_2DftDhPivNJq1b-O0CtxvoGjk",
+            authDomain: "site-de-mangas-5d4f8.firebaseapp.com",
+            projectId: "site-de-mangas-5d4f8",
+            storageBucket: "site-de-mangas-5d4f8.firebasestorage.app",
+            messagingSenderId: "390764113706",
+            appId: "1:390764113706:web:f83d160f2ff081ac1db853"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        let allMangas = [];
+        let currentMangaId = null;
+        let currentChapterNum = null;
+        const ADMIN_EMAIL = "konozuba1k@gmail.com";
+
+        // Inicia ícones Lucide
+        lucide.createIcons();
+
+        // Auth
+        window.login = () => signInWithPopup(auth, provider);
+        
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email === ADMIN_EMAIL) {
+                document.getElementById('adminBtn').classList.remove('hide');
+                document.getElementById('loginBtn').innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 text-blue-400"></i> Admin`;
+                document.getElementById('adminEditArea').classList.remove('hide');
+                lucide.createIcons();
+            }
+        });
+
+        // Load Database
+        async function loadMangas() {
+            const q = query(collection(db, "mangas"));
+            const snap = await getDocs(q);
+            allMangas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderGenres();
+            renderGrid(allMangas);
+        }
+
+        function renderGenres() {
+            const genres = new Set();
+            allMangas.forEach(m => (m.generos || []).forEach(g => genres.add(g)));
+            const container = document.getElementById('genreContainer');
+            container.innerHTML = `<span class="category-pill active bg-md-lighter px-4 py-1.5 rounded-full text-xs font-semibold" onclick="filterByGenre('Todos', this)">Todos</span>` +
+                Array.from(genres).sort().map(g => `
+                    <span class="category-pill bg-md-lighter px-4 py-1.5 rounded-full text-xs font-semibold" onclick="filterByGenre('${g}', this)">${g}</span>
+                `).join('');
+        }
+
+        window.filterByGenre = (genre, el) => {
+            document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active', 'bg-blue-600'));
+            el.classList.add('active', 'bg-blue-600');
+            
+            if(genre === 'Todos') renderGrid(allMangas);
+            else renderGrid(allMangas.filter(m => m.generos.includes(genre)));
+        }
+
+        function renderGrid(lista) {
+            document.getElementById('mangaGrid').innerHTML = lista.map(m => `
+                <div onclick="openManga('${m.id}')" class="manga-card cursor-pointer bg-md-lighter">
+                    <img src="${m.capa}" alt="${m.titulo}" loading="lazy" class="w-full aspect-[2/3] object-cover">
+                    <div class="card-gradient">
+                        <h4 class="text-sm font-bold truncate text-white">${m.titulo}</h4>
+                        <div class="flex gap-2 mt-1">
+                            <span class="text-[9px] bg-blue-600/80 px-1.5 py-0.5 rounded uppercase font-bold tracking-tighter">
+                                ${m.capitulos ? m.capitulos.length : 0} Caps
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openManga = (id) => {
+            currentMangaId = id;
+            const m = allMangas.find(x => x.id === id);
+            
+            document.getElementById('modalTitulo').innerText = m.titulo;
+            document.getElementById('modalCapa').src = m.capa;
+            document.getElementById('modalAutor').innerText = m.autor || "Autor Desconhecido";
+            document.getElementById('modalSinopse').innerText = m.sinopse;
+            
+            document.getElementById('modalGeneros').innerHTML = (m.generos || []).map(g => 
+                `<span class="bg-blue-600/10 border border-blue-500/30 text-blue-400 px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-tighter">${g}</span>`
+            ).join('');
+            
+            const vistos = JSON.parse(localStorage.getItem('vistos') || '[]');
+            const caps = m.capitulos || [];
+            caps.sort((a, b) => parseFloat(b.num) - parseFloat(a.num));
+
+            document.getElementById('chapterList').innerHTML = caps.map(c => {
+                const foiVisto = vistos.includes(m.id + c.num);
+                return `
+                <button onclick="openReader('${m.id}', '${c.num}')" 
+                    class="group w-full bg-slate-800/50 hover:bg-blue-600/20 p-4 rounded-xl flex items-center justify-between border border-white/5 transition-all
+                    ${foiVisto ? 'opacity-50' : 'border-l-blue-600 border-l-4'}">
+                    <div class="flex flex-col items-start">
+                        <span class="font-black text-sm">CAPÍTULO ${c.num}</span>
+                        <span class="text-[10px] text-gray-500 uppercase">${c.tipo || 'manga'}</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-600 group-hover:text-blue-500"></i>
+                </button>
+            `}).join('');
+
+            document.getElementById('mangaModal').classList.remove('hide');
+            lucide.createIcons();
+        };
+
+        // Lógica do Leitor
+        let currentPages = [];
+        window.openReader = (mangaId, capNum) => {
+            currentMangaId = mangaId;
+            currentChapterNum = capNum;
+            const m = allMangas.find(x => x.id === mangaId);
+            const cap = m.capitulos.find(c => c.num == capNum);
+            currentPages = cap.paginas;
+            
+            document.getElementById('readerTitle').innerText = `${m.titulo} - Cap. ${capNum}`;
+            
+            let vistos = JSON.parse(localStorage.getItem('vistos') || '[]');
+            if(!vistos.includes(mangaId+capNum)) {
+                vistos.push(mangaId+capNum);
+                localStorage.setItem('vistos', JSON.stringify(vistos));
+            }
+
+            setReaderMode('vert');
+            document.getElementById('readerArea').classList.remove('hide');
+        };
+
+        window.setReaderMode = (mode) => {
+            const container = document.getElementById('pagesContainer');
+            const isVert = mode === 'vert';
+            
+            container.className = isVert 
+                ? 'flex-1 overflow-auto flex flex-col items-center p-0 bg-black' 
+                : 'reader-horz p-0 bg-black items-center';
+            
+            container.innerHTML = currentPages.map((p, index) => 
+                `<img src="${p}" data-index="${index+1}" loading="lazy" class="${isVert ? 'w-full md:max-w-4xl mb-2 object-contain' : 'h-[100svh] w-auto'}">`
+            ).join('');
+
+            document.getElementById('btnVert').className = isVert ? 'p-2 rounded-lg bg-blue-600' : 'p-2 rounded-lg bg-white/5';
+            document.getElementById('btnHorz').className = !isVert ? 'p-2 rounded-lg bg-blue-600' : 'p-2 rounded-lg bg-white/5';
+            updatePageCounter();
+        };
+
+        window.updatePageCounter = () => {
+            const total = currentPages.length;
+            document.getElementById('pageCounter').innerText = `Total de ${total} páginas`;
+        };
+
+        window.scrollToTop = () => {
+            document.getElementById('pagesContainer').scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.changeChapter = (dir) => {
+            const m = allMangas.find(x => x.id === currentMangaId);
+            const caps = m.capitulos.sort((a, b) => parseFloat(a.num) - parseFloat(b.num));
+            const idx = caps.findIndex(c => c.num == currentChapterNum);
+            
+            if(dir === 'next' && idx < caps.length - 1) openReader(currentMangaId, caps[idx+1].num);
+            else if(dir === 'prev' && idx > 0) openReader(currentMangaId, caps[idx-1].num);
+            else alert("Fim da linha para este mangá!");
+        };
+
+        // Funções Admin
+        window.openAdminModal = () => {
+            document.getElementById('uploadForm').reset();
+            document.getElementById('fId').value = "";
+            document.getElementById('adminTitle').innerText = "Adicionar Novo Mangá";
+            document.getElementById('adminModal').classList.remove('hide');
+        };
+
+        window.editCurrentManga = () => {
+            const m = allMangas.find(x => x.id === currentMangaId);
+            document.getElementById('fId').value = m.id;
+            document.getElementById('fTitulo').value = m.titulo;
+            document.getElementById('fAutor').value = m.autor;
+            document.getElementById('fGeneros').value = m.generos.join(', ');
+            document.getElementById('fCapa').value = m.capa;
+            document.getElementById('fSinopse').value = m.sinopse;
+            
+            document.getElementById('adminTitle').innerText = "Editando: " + m.titulo;
+            document.getElementById('adminModal').classList.remove('hide');
+            document.getElementById('mangaModal').classList.add('hide');
+        };
+
+        document.getElementById('uploadForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const idDoc = document.getElementById('fId').value;
+            const capNum = document.getElementById('fNumCap').value;
+            const paginasRaw = document.getElementById('fPaginas').value;
+
+            const mangaData = {
+                titulo: document.getElementById('fTitulo').value,
+                autor: document.getElementById('fAutor').value,
+                generos: document.getElementById('fGeneros').value.split(',').map(s => s.trim()),
+                capa: document.getElementById('fCapa').value,
+                sinopse: document.getElementById('fSinopse').value
+            };
+
+            let capObj = null;
+            if (capNum && paginasRaw) {
+                capObj = {
+                    num: capNum,
+                    tipo: document.getElementById('fTipo').value,
+                    paginas: paginasRaw.split('\n').filter(l => l.trim() !== '')
+                };
+            }
+
+            try {
+                if (idDoc) {
+                    const ref = doc(db, "mangas", idDoc);
+                    if (capObj) await updateDoc(ref, { ...mangaData, capitulos: arrayUnion(capObj) });
+                    else await updateDoc(ref, mangaData);
+                } else {
+                    mangaData.capitulos = capObj ? [capObj] : [];
+                    await addDoc(collection(db, "mangas"), mangaData);
+                }
+                alert("Salvo com sucesso!");
+                location.reload();
+            } catch (err) {
+                alert("Erro: " + err.message);
+            }
+        };
+
+        window.closeModal = (id) => document.getElementById(id).classList.add('hide');
+
+        document.getElementById('searchBar').oninput = (e) => {
+            const val = e.target.value.toLowerCase();
+            renderGrid(allMangas.filter(m => 
+                m.titulo.toLowerCase().includes(val) || 
+                m.autor?.toLowerCase().includes(val) ||
+                m.generos.some(g => g.toLowerCase().includes(val))
+            ));
+        };
+
+        loadMangas();
+    </script>
 </body>
 </html>
